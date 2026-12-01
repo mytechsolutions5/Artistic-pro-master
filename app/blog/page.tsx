@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import { blogCoverUrl } from '@/lib/blogCover';
 import BlogList, { BlogListItem } from './BlogList';
@@ -82,6 +83,23 @@ export default async function BlogPage() {
         </h1>
 
         <BlogList posts={posts} />
+
+        {posts.length > 0 && (
+          <nav aria-label="Complete Article Archive" className="mt-14 pt-8 border-t border-stone-200">
+            <h2 className="text-lg font-semibold text-stone-900 mb-4 font-sans">
+              All Journal Articles ({posts.length})
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+              {posts.map((post) => (
+                <li key={post.id} className="truncate">
+                  <Link href={`/blog/${post.slug}`} className="text-stone-600 hover:text-teal-800 hover:underline">
+                    {post.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </main>
     </div>
   );

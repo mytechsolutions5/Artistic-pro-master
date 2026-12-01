@@ -30,15 +30,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
 
   // Fetch count of active products in this category
-  let count = null;
+  let count: number | null = null;
   if (category) {
     try {
-      const { count: fetchedCount } = await supabase
+      const { data: allProds } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true })
-        .contains('categories', [categorySlug])
+        .select('categories')
         .eq('status', 'active');
-      count = fetchedCount;
+      const targetSlug = generateSlug(categorySlug);
+      count = (allProds || []).filter((p: any) =>
+        Array.isArray(p.categories) && p.categories.some((c: string) => generateSlug(c) === targetSlug)
+      ).length;
     } catch (err) {
       console.error('Error fetching count for metadata:', err);
     }
@@ -87,7 +89,7 @@ export default async function CollectionPage({ params }: Props) {
 
   // Fetch category and its products for server-side SEO HTML
   let category = null;
-  let products = null;
+  let products: any[] = [];
   try {
     const [{ data: catData }, { data: prodData }] = await Promise.all([
       supabase
@@ -97,14 +99,15 @@ export default async function CollectionPage({ params }: Props) {
         .single(),
       supabase
         .from('products')
-        .select('id, title, description, price, images, rating, featured, created_date, status, categories, tags')
-        .contains('categories', [categorySlug])
+        .select('id, title, description, price, images, main_image, rating, featured, created_date, status, categories, tags')
         .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(24),
+        .order('created_date', { ascending: false }),
     ]);
     category = catData;
-    products = prodData;
+    const targetSlug = generateSlug(categorySlug);
+    products = (prodData || []).filter((p: any) =>
+      Array.isArray(p.categories) && p.categories.some((c: string) => generateSlug(c) === targetSlug)
+    );
   } catch (err) {
     console.error('Error fetching category/products for CollectionPage:', err);
   }

@@ -30,15 +30,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
 
   // Fetch count of active products in this category
-  let count = null;
+  let count: number | null = null;
   if (category) {
     try {
-      const { count: fetchedCount } = await supabase
+      const { data: allProds } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true })
-        .contains('categories', [categorySlug])
+        .select('categories')
         .eq('status', 'active');
-      count = fetchedCount;
+      const targetSlug = generateSlug(categorySlug);
+      count = (allProds || []).filter((p: any) =>
+        Array.isArray(p.categories) && p.categories.some((c: string) => generateSlug(c) === targetSlug)
+      ).length;
     } catch (err) {
       console.error('Error fetching count for metadata:', err);
     }
@@ -87,7 +89,7 @@ export default async function CategoryPage({ params }: Props) {
 
   // Fetch category and its products for server-side SEO HTML
   let category = null;
-  let products = null;
+  let products: any[] = [];
   try {
     const [{ data: catData }, { data: prodData }] = await Promise.all([
       supabase
@@ -97,14 +99,26 @@ export default async function CategoryPage({ params }: Props) {
         .single(),
       supabase
         .from('products')
-        .select('id, title, description, price, images, rating, featured, created_date, status, categories, tags')
-        .contains('categories', [categorySlug])
+        .select('id, title, description, price, images, main_image, rating, featured, created_date, status, categories, tags, gender')
         .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(24),
+        .order('created_date', { ascending: false }),
     ]);
     category = catData;
-    products = prodData;
+    const targetSlug = generateSlug(categorySlug);
+    products = (prodData || []).filter((p: any) => {
+      const cats = Array.isArray(p.categories) ? p.categories : [];
+      const combined = cats.map((c: string) => c.toLowerCase()).join(' ');
+      if (
+        combined.includes('food & beverage') ||
+        combined.includes('f&b') ||
+        combined.includes('dry fruit') ||
+        combined.includes('dried fruit') ||
+        combined.includes('spice')
+      ) {
+        return false;
+      }
+      return cats.some((c: string) => generateSlug(c) === targetSlug);
+    });
   } catch (err) {
     console.error('Error fetching category/products for CategoryPage:', err);
   }
@@ -167,6 +181,35 @@ export default async function CategoryPage({ params }: Props) {
         initialCategory={finalCategory}
         initialProducts={products || []}
       />
+
+      {/* Complete Category Product Links for Internal Discovery & Crawling */}
+      {products.length > 8 && (
+        <nav aria-label={`All ${finalCategory.name} prints`} className="max-w-7xl mx-auto px-4 pb-6 font-sans">
+          <h2 className="text-sm font-semibold text-gray-800 mb-3">
+            Explore All {finalCategory.name} Prints ({products.length})
+          </h2>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-600">
+            {products.map((p: any) => {
+              const primaryCat = Array.isArray(p.categories) && p.categories.length > 0
+                ? generateSlug(String(p.categories[0]))
+                : categorySlug;
+              const isClothing =
+                p.gender === 'Men' || p.gender === 'Women' || p.gender === 'Unisex' ||
+                (Array.isArray(p.categories) && p.categories.some((c: string) => /men|women|unisex|clothing/i.test(c)));
+              const href = isClothing
+                ? `/clothes/${generateSlug(p.title)}`
+                : `/categories/${primaryCat}/${generateSlug(p.title)}`;
+              return (
+                <li key={p.id}>
+                  <a href={href} className="hover:text-teal-800 hover:underline">
+                    {p.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
 
       {/* Category Explainer and Guide Section for Search Relevance */}
       {(() => {

@@ -66,7 +66,7 @@ export default async function GiftsPage() {
       .select('id, title, description, price, original_price, discount_percentage, images, categories')
       .eq('status', 'active')
       .eq('featured', true)
-      .order('created_at', { ascending: false })
+      .order('created_date', { ascending: false })
       .limit(8),
   ]);
 

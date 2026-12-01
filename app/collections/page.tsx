@@ -18,7 +18,7 @@ export default async function CollectionsPage() {
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
-    .order('sort_order', { ascending: true });
+    .order('name', { ascending: true });
 
   const allCategories = categories || [];
 
@@ -157,7 +157,7 @@ export default async function CollectionsPage() {
                       </div>
                       <div className="pt-2">
                         <Link 
-                          href={`/collections/${category.slug}`}
+                          href={`/categories/${category.slug}`}
                           className="inline-flex items-center space-x-1 text-xs sm:text-sm font-semibold text-teal-700 hover:text-teal-900 group-hover:underline"
                         >
                           <span>Explore Styles</span>

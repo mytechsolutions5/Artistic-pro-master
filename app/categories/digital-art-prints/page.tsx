@@ -21,23 +21,18 @@ export const revalidate = 3600;
 export default async function DigitalArtPrintsPage() {
   const supabase = createStaticClient();
 
-  // Fetch top digital art prints. 
-  // If exact category match doesn't exist, this will just fetch some products to populate the list.
-  const { data: products } = await supabase
+  // Fetch active products and match digital-art-prints if present
+  const { data: allProducts } = await supabase
     .from('products')
     .select('*')
-    .contains('categories', ['digital-art-prints'])
-    .limit(8);
-    
-  // Fallback to regular products if none specifically match
-  let displayProducts = products || [];
-  if (displayProducts.length === 0) {
-    const { data: fallbackProducts } = await supabase
-      .from('products')
-      .select('*')
-      .limit(20);
-    displayProducts = fallbackProducts || [];
-  }
+    .eq('status', 'active')
+    .order('created_date', { ascending: false })
+    .limit(36);
+
+  const matched = (allProducts || []).filter((p: any) =>
+    Array.isArray(p.categories) && p.categories.some((c: string) => generateSlug(c) === 'digital-art-prints')
+  );
+  let displayProducts = matched.length > 0 ? matched : (allProducts || []);
 
   // Filter out clothing products
   displayProducts = displayProducts.filter(product => {

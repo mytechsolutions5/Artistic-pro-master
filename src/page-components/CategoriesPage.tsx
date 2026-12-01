@@ -16,7 +16,9 @@ const CategoriesPage: React.FC<Props> = ({ initialCategories }) => {
   const categories = initialCategories && initialCategories.length > 0 ? initialCategories : contextCategories;
   const loading = initialCategories && initialCategories.length > 0 ? false : contextLoading;
 
-  const [displayCount, setDisplayCount] = useState(12);
+  const [displayCount, setDisplayCount] = useState(
+    initialCategories && initialCategories.length > 0 ? initialCategories.length : 12
+  );
   const observerTarget = useRef<HTMLDivElement>(null);
 
   const loadMore = useCallback(() => {

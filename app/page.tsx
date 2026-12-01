@@ -20,7 +20,7 @@ export default async function HomePage() {
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
-    .order('sort_order', { ascending: true });
+    .order('name', { ascending: true });
 
   // Fetch featured products server-side for SEO visibility
   const { data: featuredProducts } = await supabase
@@ -28,7 +28,7 @@ export default async function HomePage() {
     .select('id, title, description, price, images, categories')
     .eq('status', 'active')
     .eq('featured', true)
-    .order('created_at', { ascending: false })
+    .order('created_date', { ascending: false })
     .limit(12);
 
   // Fetch initial products for the homepage (Best Sellers, Featured Artwork)
