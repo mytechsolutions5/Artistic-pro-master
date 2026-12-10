@@ -32,12 +32,18 @@ export default async function HomePage() {
     .limit(12);
 
   // Fetch initial products for the homepage (Best Sellers, Featured Artwork)
-  const { data: initialProducts } = await supabase
+  const { data: rawInitialProducts } = await supabase
     .from('products')
     .select('id, title, price, original_price, discount_percentage, images, main_image, categories, category, rating, downloads, status, featured, product_type, created_date')
     .eq('status', 'active')
     .order('created_date', { ascending: false })
     .limit(36);
+
+  // Homepage cards only render images[0]; trim extra gallery URLs to keep HTML payload small
+  const initialProducts = (rawInitialProducts || []).map((p: any) => ({
+    ...p,
+    images: Array.isArray(p.images) && p.images.length > 0 ? [p.images[0]] : p.images,
+  }));
 
   // Fetch homepage settings
   let settings = null;
