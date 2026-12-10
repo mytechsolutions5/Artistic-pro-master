@@ -176,9 +176,24 @@ const ProductPage: React.FC<ProductPageProps> = ({ initialProduct }) => {
     }
   }, [allProducts.length, loading]);
 
+  const normalizedInitialProduct = React.useMemo(() => {
+    if (!initialProduct) return undefined;
+    return {
+      ...initialProduct,
+      originalPrice: initialProduct.originalPrice ?? initialProduct.original_price,
+      discountPercentage: initialProduct.discountPercentage ?? initialProduct.discount_percentage,
+      productType: initialProduct.productType ?? initialProduct.product_type ?? 'digital',
+      posterSize: initialProduct.posterSize ?? initialProduct.poster_size,
+      posterPricing: initialProduct.posterPricing ?? initialProduct.poster_pricing ?? {},
+      itemDetails: initialProduct.itemDetails ?? initialProduct.item_details ?? {},
+      delivery: initialProduct.delivery ?? initialProduct.delivery_info ?? {},
+      didYouKnow: initialProduct.didYouKnow ?? initialProduct.did_you_know ?? {},
+    };
+  }, [initialProduct]);
+
   // Initialize product type and size based on product data
   React.useEffect(() => {
-    const activeProduct = findProductBySlugs(allProducts, categorySlug || '', productSlug || '') || initialProduct;
+    const activeProduct = findProductBySlugs(allProducts, categorySlug || '', productSlug || '') || normalizedInitialProduct;
     if (activeProduct) {
       const isWooden =
         (categorySlug?.toLowerCase() === 'normal' && productSlug?.toLowerCase() === 'rebellion') ||
@@ -201,7 +216,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ initialProduct }) => {
         setSelectedPosterSize(Object.keys(activeProduct.posterPricing)[0]);
       }
     }
-  }, [allProducts, categorySlug, productSlug, initialProduct, isInternational]);
+  }, [allProducts, categorySlug, productSlug, normalizedInitialProduct, isInternational]);
 
 
   // Keyboard navigation support
@@ -265,7 +280,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ initialProduct }) => {
   }, []);
 
   // Find the product using category and product slugs
-  const product = findProductBySlugs(allProducts, categorySlug || '', productSlug || '') || initialProduct;
+  const product = findProductBySlugs(allProducts, categorySlug || '', productSlug || '') || normalizedInitialProduct;
 
   const productCategory = (product as any)?.category || (product?.categories && product.categories[0]) || 'General';
   const productCategoryLower = productCategory.toLowerCase();
@@ -958,9 +973,6 @@ const ProductPage: React.FC<ProductPageProps> = ({ initialProduct }) => {
                       ) : (
                         <div className="text-xs text-gray-500 p-2 border border-gray-200 rounded-md bg-gray-50 font-sans font-normal">
                           No poster sizes configured
-                          <div className="text-xs text-red-500 mt-1 font-sans font-normal">
-                            Debug: {JSON.stringify(product.posterPricing)}
-                          </div>
                         </div>
                       )}
                     </div>

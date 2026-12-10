@@ -6,6 +6,7 @@ const MenClothingPage = dynamic(() => import('@/src/page-components/MenClothingP
 export const metadata: Metadata = {
   title: 'Clothing | Lurevi',
   description: 'Shop clothing at Lurevi.',
+  robots: { index: false, follow: false },
   alternates: {
     canonical: 'https://lurevi.in/clothes',
     languages: {

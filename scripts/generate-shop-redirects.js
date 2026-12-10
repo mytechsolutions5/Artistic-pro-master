@@ -65,6 +65,8 @@ async function run() {
                lowerCat.includes('clothing');
       }));
 
+    if (isClothing) continue;
+
     const categoriesList = Array.isArray(product.categories) ? product.categories : [];
     const categoriesLower = categoriesList.map(c => String(c).toLowerCase()).join(' ');
     const isFB = categoriesLower.includes('food & beverage') || 

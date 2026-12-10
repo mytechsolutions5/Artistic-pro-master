@@ -117,6 +117,10 @@ export default async function CategoryPage({ params }: Props) {
       ) {
         return false;
       }
+      const isClothing =
+        p.gender === 'Men' || p.gender === 'Women' || p.gender === 'Unisex' ||
+        cats.some((c: string) => /men|women|unisex|clothing|hoodie|sweatshirt|t-shirt|tshirt/i.test(c));
+      if (isClothing) return false;
       return cats.some((c: string) => generateSlug(c) === targetSlug);
     });
   } catch (err) {

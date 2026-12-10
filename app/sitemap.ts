@@ -10,7 +10,6 @@ const STATIC_ROUTES = [
   { path: '/categories', changeFrequency: 'weekly' as const, priority: 0.9 },
   { path: '/shop', changeFrequency: 'daily' as const, priority: 0.9 },
   { path: '/blog', changeFrequency: 'weekly' as const, priority: 0.7 },
-  { path: '/clothes', changeFrequency: 'weekly' as const, priority: 0.8 },
   { path: '/contact-us', changeFrequency: 'yearly' as const, priority: 0.4 },
   { path: '/faq', changeFrequency: 'monthly' as const, priority: 0.5 },
   { path: '/shipping-info', changeFrequency: 'monthly' as const, priority: 0.5 },
@@ -62,8 +61,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .eq('status', 'published'),
     ]);
 
+    const clothingCategorySlugs = new Set(['men', 'mens', 'women', 'womens', 'woman', 'unisex', 'clothes', 'clothing']);
+
     for (const category of categories ?? []) {
       if (!category?.slug) continue;
+      if (clothingCategorySlugs.has(String(category.slug).toLowerCase())) continue;
       const safeCategorySlug = encodeURIComponent(String(category.slug));
       
       // Primary category listing
@@ -101,10 +103,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                    categoriesLower.includes('dried fruit') || 
                    categoriesLower.includes('spice');
 
+      if (isClothing) continue;
+
       let productPath = '';
-      if (isClothing) {
-        productPath = `/clothes/${safeProductSlug}`;
-      } else if (isFB) {
+      if (isFB) {
         productPath = `/${safeProductSlug}`;
       } else {
         const categorySlug = categoriesList[0];

@@ -14,7 +14,7 @@ const getActiveProducts = cache(async () => {
   const supabase = createStaticClient();
   const { data: products } = await supabase
     .from('products')
-    .select('id, title, description, price, images, tags, categories')
+    .select('id, title, description, price, original_price, discount_percentage, images, main_image, tags, categories, gender, product_type, poster_size, poster_pricing, video_url, item_details, delivery_info, did_you_know')
     .eq('status', 'active');
   return products || [];
 });
@@ -88,6 +88,11 @@ export async function generateStaticParams() {
     if (!product.title || !Array.isArray(product.categories) || product.categories.length === 0) {
       continue;
     }
+    const isClothing =
+      product.gender === 'Men' || product.gender === 'Women' || product.gender === 'Unisex' ||
+      product.categories.some((c: string) => /men|women|unisex|clothing|hoodie|sweatshirt|t-shirt|tshirt/i.test(c));
+    if (isClothing) continue;
+
     const categorySlug = generateSlug(product.categories[0]);
     const productSlug = generateSlug(product.title);
     params.push({

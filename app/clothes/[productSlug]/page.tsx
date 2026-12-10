@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       data?.description?.replace(/<[^>]*>/g, '').substring(0, 200) ??
       'Shop clothing at Lurevi.',
+    robots: { index: false, follow: false },
     alternates: {
       canonical: `https://lurevi.in/clothes/${productSlug}`,
       languages: {
