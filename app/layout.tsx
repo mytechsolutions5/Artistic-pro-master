@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import ClientShell from './client-shell';
 import './globals.css';
@@ -9,6 +9,12 @@ const inter = Inter({
   display: 'swap',
   variable: '--font-inter',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#ffffff',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -49,10 +55,20 @@ export const metadata: Metadata = {
       'Discover curated digital art, wall prints, and premium collections at Lurevi.',
     images: ['/logo.png'],
   },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Lurevi',
+  },
   icons: {
-    icon: '/favicon.png',
+    icon: [
+      { url: '/favicon.png' },
+      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
     shortcut: '/favicon.png',
-    apple: '/favicon.png',
+    apple: '/icons/icon-192x192.png',
   },
   other: {
     'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION_CODE || 'YOUR_BING_VERIFICATION_CODE',

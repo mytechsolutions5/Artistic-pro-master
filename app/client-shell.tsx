@@ -6,7 +6,7 @@
  * boundary so server-rendered page content remains visible to crawlers.
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Providers from './providers';
 import Header from '@/src/components/Header';
@@ -79,6 +79,14 @@ const HIDE_FOOTER_PATHS = [
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? '/';
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    }
+  }, []);
   const isAdmin = pathname.startsWith('/admin');
   const shouldHideHeader = HIDE_HEADER_PATHS.includes(pathname);
   const shouldHideFooter = isAdmin || HIDE_FOOTER_PATHS.includes(pathname);
